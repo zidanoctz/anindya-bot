@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anindya • Assistant — Portal Bot WhatsApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050a18;
+      --bg-grid: rgba(56, 189, 248, 0.06);
+      --surface: rgba(13, 22, 48, 0.78);
+      --surface-solid: #0e1938;
+      --surface-2: rgba(23, 38, 78, 0.65);
+      --border: rgba(96, 165, 250, 0.22);
+      --text: #eef4ff;
+      --muted: #93acd4;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-glow: rgba(56, 189, 248, 0.32);
+      --ok: #34d399;
+      --pill-bg: rgba(10, 18, 42, 0.86);
+      --shadow: 0 20px 50px rgba(2, 6, 23, 0.55);
+    }
+    [data-theme="light"] {
+      --bg: #f1f6ff;
+      --bg-grid: rgba(37, 99, 235, 0.06);
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-solid: #ffffff;
+      --surface-2: #e7f0ff;
+      --border: rgba(59, 130, 246, 0.22);
+      --text: #0f1b3d;
+      --muted: #4b628f;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --accent-glow: rgba(2, 132, 199, 0.2);
+      --ok: #059669;
+      --pill-bg: rgba(255, 255, 255, 0.92);
+      --shadow: 0 14px 36px rgba(15, 27, 61, 0.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.2), transparent 34%),
+        radial-gradient(circle at 88% 12%, rgba(129, 140, 248, 0.2), transparent 36%),
+        radial-gradient(circle at 50% 95%, rgba(14, 165, 233, 0.14), transparent 40%),
+        linear-gradient(var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+      background-size: auto, auto, auto, 34px 34px, 34px 34px;
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding-bottom: 64px;
+    }
+
+    /* Floating top bar */
+    .topbar {
+      position: sticky;
+      top: 12px;
+      z-index: 40;
+      max-width: 960px;
+      margin: 12px auto 0;
+      padding: 0 14px;
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px 8px 14px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      letter-spacing: -0.01em;
+    }
+    .brand-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .clock-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: transform 0.15s ease;
+    }
+    .icon-btn:hover { transform: scale(1.06); }
+    .nav-cta {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px var(--accent-glow);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 16px 20px;
+      display: grid;
+      gap: 22px;
+    }
+
+    /* Hero */
+    .hero {
+      border-radius: 26px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      padding: 26px 22px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 18px;
+    }
+    @media (min-width: 760px) {
+      .hero {
+        grid-template-columns: 1.25fr 0.75fr;
+        align-items: center;
+        padding: 36px 32px;
+      }
+    }
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--ok);
+    }
+    .pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+      animation: blink 1.8s infinite;
+    }
+    @keyframes blink { 50% { opacity: 0.35; } }
+    .hero h1 {
+      font-size: clamp(1.75rem, 5.2vw, 2.55rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+    .grad {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+    .hero-desc {
+      color: var(--muted);
+      font-size: 0.94rem;
+      border-left: 2px solid var(--accent);
+      padding-left: 12px;
+      margin-top: 4px;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.96; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 10px 24px var(--accent-glow);
+    }
+    .btn-outline {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    /* Profile mini card on right of hero */
+    .profile-card {
+      border-radius: 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+      text-align: center;
+    }
+    .avatar-ring {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 22px var(--accent-glow);
+    }
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--surface-solid);
+      display: grid;
+      place-items: center;
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .profile-name { font-weight: 800; font-size: 1.08rem; }
+    .profile-quote { font-size: 0.8rem; color: var(--muted); }
+    .tags {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+
+    /* Generic section card */
+    .panel {
+      border-radius: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 16px;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .panel-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.22));
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+    .panel-head h2 { font-size: 1.18rem; font-weight: 800; }
+    .panel-head p { font-size: 0.83rem; color: var(--muted); }
+
+    /* Stats grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .stat-box {
+      border-radius: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 14px 12px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+    .stat-lbl {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Info chips */
+    .spec-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .spec-chip {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+
+    /* Search & filter commands */
+    .search-box {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .search-box::placeholder { color: var(--muted); }
+    .search-box:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16); }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .cmd-card {
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 13px 14px;
+      display: grid;
+      gap: 4px;
+    }
+    .cmd-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .cmd-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .cmd-cat {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-2);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* Quick form / onboarding preview */
+    .steps-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin: 2px 0 6px;
+    }
+    .step-node {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .step-node.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .step-line {
+      flex: 1;
+      height: 2px;
+      background: var(--border);
+    }
+    .form-grid {
+      display: grid;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--accent); }
+    .field small {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .note-box {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: rgba(129, 140, 248, 0.1);
+      border: 1px solid rgba(129, 140, 248, 0.28);
+      border-radius: 12px;
+      padding: 10px 13px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 8px;
+    }
+    footer strong { color: var(--accent); }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface-solid);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- Floating pill header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot">A</span>
+        <span>Anindya</span>
+      </div>
+      <div class="top-actions">
+        <span class="clock-pill" id="clock">00:00:00</span>
+        <button class="icon-btn" id="themeBtn" title="Ganti tema gelap/terang">🌙</button>
+        <a class="nav-cta" href="#daftar-fitur">Fitur</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div style="display:grid; gap:10px;">
+        <div class="status-row">
+          <span class="live-badge"><span class="pulse"></span> Online</span>
+          <span id="greet">Selamat datang</span>
+          <span>• 192+ Fitur</span>
+        </div>
+        <h1>Asisten WhatsApp <span class="grad">Anindya • Assistant</span></h1>
+        <div class="hero-eyebrow">ANINDYA • BLUE NEON EDITION</div>
+        <p class="hero-desc">
+          Asisten WhatsApp manis, ramah, dan serba bisa — lengkap dengan obrolan AI dual-provider, baca gambar, voice note, quotes meme, info anime, lirik lagu, wallpaper HD, dan 17 mini-game arcade.
+        </p>
+        <div class="btn-row">
+          <!-- Ganti 6288980832878 dengan nomor WhatsApp bot kamu (format 628xxx tanpa +) -->
+          <a class="btn btn-primary" href="https://wa.me/6288980832878?text=.menu" target="_blank" rel="noopener">💬 Chat Bot Sekarang →</a>
+          <a class="btn btn-outline" href="#daftar-fitur">● Jelajahi Perintah</a>
+        </div>
+      </div>
+
+      <aside class="profile-card">
+        <div class="avatar-ring">
+          <div class="avatar-inner">A</div>
+        </div>
+        <div class="profile-name">Anindya • Assistant</div>
+        <p class="profile-quote">“Selalu ada untukmu — jangan lupa bahagia ya! 💙”</p>
+        <div class="tags">
+          <span class="tag">Musik</span>
+          <span class="tag">Anime</span>
+          <span class="tag">Game</span>
+          <span class="tag">AI</span>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Stats & Server Info -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-icon">⚙️</div>
+        <div>
+          <h2>Statistik &amp; Info Sistem</h2>
+          <p>Gambaran singkat performa dan teknologi di balik Anindya Bot.</p>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num">192+</div>
+          <div class="stat-lbl">Total Fitur</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">17</div>
+          <div class="stat-lbl">Mini-Game</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">2</div>
+          <div class="stat-lbl">AI Provider</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">24/7</div>
+          <div class="stat-lbl">Siaga Grup</div>
+        </div>
+      </div>
+      <div class="spec-row">
+        <span class="spec-chip">📍 Indonesia</span>
+        <span class="spec-chip">⬢ Node.js v24</span>
+        <span class="spec-chip">⚡ Baileys 7.2.1</span>
+        <span class="spec-chip">🤖 Gemini + Groq Fallback</span>
+        <span class="spec-chip">🎨 Sharp + FFmpeg</span>
+      </div>
+    </section>
+
+    <!-- Interactive Command List -->
+    <section class="panel" id="daftar-fitur">
+      <div class="panel-head">
+        <div class="panel-icon">🤖</div>
+        <div>
+          <h2>Katalog Perintah</h2>
+          <p>Cari atau filter fitur Anindya berdasarkan kategori. Tap kartu untuk salin perintah.</p>
+        </div>
+      </div>
+
+      <input class="search-box" id="searchInput" type="search" placeholder="🔎 Cari perintah (misal: ai, qmeme, anime, dino, lirik)..." />
+
+      <div class="filter-pills" id="filters">
+        <button class="filter-pill active" data-cat="all">Semua</button>
+        <button class="filter-pill" data-cat="ai">AI</button>
+        <button class="filter-pill" data-cat="media">Media</button>
+        <button class="filter-pill" data-cat="game">Arcade</button>
+        <button class="filter-pill" data-cat="umum">Umum</button>
+      </div>
+
+      <div class="cmd-grid" id="cmdGrid"></div>
+    </section>
+
+    <!-- Invite / Owner Contact Form -->
+    <section class="panel" id="undang">
+      <div class="panel-head">
+        <div class="panel-icon">✨</div>
+        <div>
+          <h2>Undang Bot ke Grup / Request Fitur</h2>
+          <p>Isi data singkat lalu langsung kirim ke WhatsApp owner.</p>
+        </div>
+      </div>
+
+      <div class="steps-bar">
+        <span class="step-node active">1</span>
+        <span class="step-line"></span>
+        <span class="step-node">2</span>
+        <span class="step-line"></span>
+        <span class="step-node">3</span>
+      </div>
+
+      <form class="form-grid" id="reqForm">
+        <div class="field">
+          <label for="nama">Nama kamu</label>
+          <input id="nama" type="text" placeholder="Contoh: Diaz" required />
+          <small>Akan tampil pada pesan permintaan ke owner.</small>
+        </div>
+        <div class="field">
+          <label for="grup">Nama grup / kebutuhan</label>
+          <input id="grup" type="text" placeholder="Contoh: Grup Mabar / Request Fitur" required />
+          <small>Boleh isi tautan grup jika ingin mengundang bot.</small>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pesan">Pesan / ide fitur</label>
+          <textarea id="pesan" rows="3" placeholder="Tulis pesan atau fitur yang mau ditambahkan..."></textarea>
+        </div>
+        <div style="grid-column: 1 / -1; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+          <span class="note-box" style="flex:1; min-width:220px;">
+            ℹ️ Halaman ini di-hosting di <strong>GitHub Pages</strong> (statis). Pembuatan bot mandiri / tautkan nomor membutuhkan server backend tersendiri.
+          </span>
+          <button class="btn btn-primary" type="submit">Kirim ke Owner →</button>
+        </div>
+      </form>
+    </section>
+
+    <footer>
+      <strong>© Anindya Bot</strong> • Your World, Your Assistant. 💙
+    </footer>
+  </main>
+
+  <div class="toast" id="toast">Perintah disalin!</div>
+
+  <script>
+    const COMMANDS = [
+      { cmd: '.ai <pertanyaan>', desc: 'Tanya apa saja ke Anindya (Gemini + fallback Groq).', cat: 'ai' },
+      { cmd: '.ai reset', desc: 'Hapus ingatan percakapan AI kamu.', cat: 'ai' },
+      { cmd: '.lihat <tanya>', desc: 'Baca & jelaskan isi foto biasa pakai AI Vision.', cat: 'ai' },
+      { cmd: '.tts <teks>', desc: 'Ubah teks jadi voice note WhatsApp (id/en/ja/ko/ar).', cat: 'ai' },
+      { cmd: '.rangkum', desc: 'Ringkas teks atau pesan panjang jadi 3–6 poin.', cat: 'ai' },
+      { cmd: '.anime <judul>', desc: 'Cari sinopsis, rating, episode, dan poster anime.', cat: 'ai' },
+      { cmd: '.lirik <judul>', desc: 'Cari lirik lagu lengkap lokal & mancanegara.', cat: 'ai' },
+      { cmd: '.qmeme <teks>', desc: 'Bikin kartu quotes meme langit biru + foto custom (|kiri/|kanan).', cat: 'media' },
+      { cmd: '.wp <kata>', desc: 'Cari wallpaper HD (SFW) dari Wallhaven.', cat: 'media' },
+      { cmd: '.waifu', desc: 'Kirim gambar anime imut acak (SFW).', cat: 'media' },
+      { cmd: '.neko', desc: 'Kirim gambar neko imut acak (SFW).', cat: 'media' },
+      { cmd: '.s', desc: 'Ubah foto/video menjadi stiker WhatsApp.', cat: 'media' },
+      { cmd: '.brat <teks>', desc: 'Bikin stiker teks gaya brat.', cat: 'media' },
+      { cmd: '.arcade all', desc: 'Buka 17 mini-game interaktif dalam 1 sheet AIRich.', cat: 'game' },
+      { cmd: '.dino', desc: 'Main Dino Runner langsung lewat sheet WA.', cat: 'game' },
+      { cmd: '.snake', desc: 'Main game Snake klasik.', cat: 'game' },
+      { cmd: '.2048', desc: 'Puzzle geser angka 2048.', cat: 'game' },
+      { cmd: '.flappy', desc: 'Main Flappy Bird.', cat: 'game' },
+      { cmd: '.doom', desc: 'Main Mini Doom 3D.', cat: 'game' },
+      { cmd: '.mines', desc: 'Main Minesweeper.', cat: 'game' },
+      { cmd: '.menu', desc: 'Tampilkan daftar menu & tombol kategori bot.', cat: 'umum' },
+      { cmd: '.ping', desc: 'Cek kecepatan respon bot.', cat: 'umum' },
+      { cmd: '.runtime', desc: 'Lihat berapa lama bot sudah aktif.', cat: 'umum' },
+      { cmd: '.owner', desc: 'Lihat kontak pemilik bot.', cat: 'umum' }
+    ];
+
+    const grid = document.getElementById('cmdGrid');
+    const search = document.getElementById('searchInput');
+    const toast = document.getElementById('toast');
+    let activeCat = 'all';
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1600);
+    }
+
+    function render() {
+      const q = search.value.trim().toLowerCase();
+      const filtered = COMMANDS.filter(item => {
+        const matchCat = activeCat === 'all' || item.cat === activeCat;
+        const matchQ = !q || item.cmd.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      if (!filtered.length) {
+        grid.innerHTML = '<div style="color:var(--muted); font-size:0.88rem; grid-column:1/-1; text-align:center; padding:18px;">Tidak ada perintah yang cocok.</div>';
+        return;
+      }
+      grid.innerHTML = filtered.map(item => `
+        <div class="cmd-card" style="cursor:pointer" data-copy="${item.cmd.split(' ')[0]}">
+          <div class="cmd-name">${item.cmd}</div>
+          <div class="cmd-desc">${item.desc}</div>
+          <div class="cmd-cat">${item.cat}</div>
+        </div>
+      `).join('');
+      grid.querySelectorAll('[data-copy]').forEach(el => {
+        el.onclick = () => {
+          navigator.clipboard?.writeText(el.dataset.copy);
+          showToast('Disalin: ' + el.dataset.copy);
+        };
+      });
+    }
+
+    document.getElementById('filters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-pill');
+      if (!btn) return;
+      document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCat = btn.dataset.cat;
+      render();
+    });
+    search.addEventListener('input', render);
+    render();
+
+    // Live clock & greeting
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent = now.toLocaleTimeString('id-ID', { hour12: false });
+      const h = now.getHours();
+      document.getElementById('greet').textContent =
+        h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam';
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // Theme toggle
+    const themeBtn = document.getElementById('themeBtn');
+    themeBtn.onclick = () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      themeBtn.textContent = next === 'dark' ? '🌙' : '☀️';
+    };
+
+    // Request form -> WhatsApp
+    document.getElementById('reqForm').onsubmit = (e) => {
+      e.preventDefault();
+      const nama = document.getElementById('nama').value.trim();
+      const grup = document.getElementById('grup').value.trim();
+      const pesan = document.getElementById('pesan').value.trim();
+      const text = `Halo Owner Anindya!\nNama: ${nama}\nKebutuhan/Grup: ${grup}${pesan ? '\nPesan: ' + pesan : ''}`;
+      // Ganti 6288980832878 dengan nomor WhatsApp kamu (format 628xxx tanpa +)
+      window.open('https://wa.me/6288980832878?text=' + encodeURIComponent(text), '_blank');
+    };
+  </script>
+</body>
+</html>
